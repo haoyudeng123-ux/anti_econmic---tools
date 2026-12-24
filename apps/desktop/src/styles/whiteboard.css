@@ -1,0 +1,298 @@
+.whiteboard-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.whiteboard-page.bg-white {
+  background: #ffffff;
+  color: #1c222d;
+}
+
+.whiteboard-page.bg-black {
+  background: #14181f;
+  color: #f3f5f8;
+}
+
+.whiteboard-topbar {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.whiteboard-topbar-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c222d;
+  border: 1px solid rgba(31, 36, 45, 0.14);
+  box-shadow: 0 6px 20px rgba(20, 24, 31, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.whiteboard-page.bg-black .whiteboard-topbar-pill {
+  background: rgba(28, 34, 45, 0.92);
+  color: #f3f5f8;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.whiteboard-canvas-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.whiteboard-canvas-stage.grid-visible.bg-white {
+  background-image:
+    linear-gradient(to right, rgba(31, 36, 45, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 36, 45, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.whiteboard-canvas-stage.grid-visible.bg-black {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.whiteboard-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.whiteboard-canvas.tool-eraser {
+  cursor: cell;
+}
+
+/* 希沃风格底部居中悬浮工具栏 */
+.whiteboard-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 260px);
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c222d;
+  border: 1px solid rgba(31, 36, 45, 0.15);
+  box-shadow: 0 10px 30px rgba(20, 24, 31, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.whiteboard-page.bg-black .whiteboard-dock {
+  background: rgba(28, 34, 45, 0.94);
+  color: #f3f5f8;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.whiteboard-dock-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(128, 138, 152, 0.32);
+}
+
+.whiteboard-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.whiteboard-tool-btn:hover:not(:disabled) {
+  background: rgba(43, 76, 126, 0.12);
+}
+
+.whiteboard-tool-btn.active {
+  background: var(--color-indigo, #2b4c7e);
+  color: #ffffff;
+}
+
+.whiteboard-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.whiteboard-color-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.whiteboard-color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(128, 138, 152, 0.45);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.whiteboard-color-dot.active {
+  transform: scale(1.18);
+  border-color: #2b4c7e;
+  box-shadow: 0 0 0 2px rgba(43, 76, 126, 0.32);
+}
+
+/* 右下角希沃风分页胶囊（上一页 / 下一页 / - / +） */
+.whiteboard-pager {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c222d;
+  border: 1px solid rgba(31, 36, 45, 0.15);
+  box-shadow: 0 10px 30px rgba(20, 24, 31, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.whiteboard-page.bg-black .whiteboard-pager {
+  background: rgba(28, 34, 45, 0.94);
+  color: #f3f5f8;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.whiteboard-pager-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 138, 152, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.whiteboard-pager-btn:hover:not(:disabled) {
+  background: rgba(43, 76, 126, 0.14);
+  border-color: var(--color-indigo, #2b4c7e);
+}
+
+.whiteboard-pager-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.whiteboard-pager-indicator {
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+/* 保存命名 & 白板库弹窗 */
+.whiteboard-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 24, 31, 0.44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.whiteboard-modal-card {
+  width: min(460px, 95vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: var(--bg-card, #ffffff);
+  color: var(--text-primary, #1c222d);
+  border: 1px solid var(--border-hairline, rgba(31, 36, 45, 0.12));
+  box-shadow: 0 18px 48px rgba(20, 24, 31, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.whiteboard-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.whiteboard-saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline, rgba(31, 36, 45, 0.12));
+  background: var(--bg-paper-canvas, #f9f8f4);
+}
+
+@media (max-width: 960px) {
+  .whiteboard-dock {
+    left: 12px;
+    right: 12px;
+    bottom: 68px;
+    transform: none;
+    max-width: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .whiteboard-tool-btn,
+  .whiteboard-pager-btn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .whiteboard-color-dot {
+    width: 28px;
+    height: 28px;
+  }
+}

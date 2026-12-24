@@ -1,0 +1,70 @@
+name: Build and Package Anti-economic Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  verify:
+    name: Typecheck & Automated Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          CI_PRE_PACK: "true"
+
+  package-windows:
+    name: Package Windows (ZIP + NSIS EXE)
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack:win
+      - name: Smoke test packaged Windows executable
+        shell: pwsh
+        run: |
+          node -e "const { spawnSync } = require('node:child_process'); const r = spawnSync('apps/desktop/release/win-unpacked/Anti-economic.exe', ['--smoke-check'], { encoding: 'utf8', timeout: 25000 }); console.log(r.stdout); console.error(r.stderr); if (r.status !== 0 || !String(r.stdout).includes('[smoke-check] PASS')) process.exit(r.status || 1);"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anti-economic-windows
+          path: |
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.zip
+
+  package-macos:
+    name: Package macOS (DMG + ZIP)
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack:mac --workspace=@anti-economic/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anti-economic-macos
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip

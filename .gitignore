@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & packaging outputs
+dist/
+dist-electron/
+release/
+*.tsbuildinfo
+
+# Local secrets & user data (never commit)
+.env
+.env.*
+secrets.enc.json
+portable-data/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

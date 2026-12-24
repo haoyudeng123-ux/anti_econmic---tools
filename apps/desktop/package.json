@@ -1,0 +1,41 @@
+{
+  "name": "@anti-economic/desktop",
+  "version": "0.1.0",
+  "description": "Anti-economic 现代学术精读工作台桌面端",
+  "author": "Anti-economic Contributors",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "generate-icons": "node scripts/generate-icons.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "build:renderer": "vite build",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build": "npm run generate-icons && npm run build:renderer && npm run build:electron",
+    "dev": "vite",
+    "smoke-check": "electron . --smoke-check",
+    "pack:win": "electron-builder --config ../../build/electron-builder.yml --win --publish never",
+    "pack:mac": "electron-builder --config ../../build/electron-builder.yml --mac --publish never"
+  },
+  "dependencies": {
+    "@anti-economic/core": "*",
+    "@anti-economic/storage-node": "*",
+    "katex": "^0.16.21",
+    "marked": "^15.0.6",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "33.4.11",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.24.2",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.14"
+  }
+}

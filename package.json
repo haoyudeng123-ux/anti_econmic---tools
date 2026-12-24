@@ -1,0 +1,27 @@
+{
+  "name": "anti-economic-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Anti-economic 现代学术精读工作台",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "test:m1": "vitest run packages/core/tests/m1_ packages/storage-node/tests",
+    "test:m2": "vitest run packages/core/tests/m2_",
+    "test:m3": "vitest run apps/desktop/tests/m3_",
+    "test:m4": "vitest run apps/desktop/tests/m4_",
+    "test:m5": "vitest run apps/desktop/tests/m5_",
+    "test:m6": "vitest run apps/desktop/tests/m6_",
+    "pack:win": "npm run pack:win --workspace=@anti-economic/desktop --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

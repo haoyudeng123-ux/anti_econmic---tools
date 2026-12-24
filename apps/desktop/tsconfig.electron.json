@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node", "electron"],
+    "paths": {
+      "@anti-economic/core": ["../../packages/core/src/index.ts"],
+      "@anti-economic/storage-node": ["../../packages/storage-node/src/index.ts"]
+    }
+  },
+  "include": ["electron/**/*.ts"]
+}
