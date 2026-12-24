@@ -269,11 +269,17 @@ describe('M3 Desktop Shell, 2:3 Overview & Library UI Smoke Tests', () => {
 
     const png = await fs.readFile(path.join(repoRoot, 'build', 'icon.png'));
     expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    // macOS electron-builder requires PNG icons to be at least 512x512 for .icns conversion
+    expect(png.readUInt32BE(16)).toBeGreaterThanOrEqual(512);
+    expect(png.readUInt32BE(20)).toBeGreaterThanOrEqual(512);
 
     const ico = await fs.readFile(path.join(repoRoot, 'build', 'icon.ico'));
     expect(ico.readUInt16LE(0)).toBe(0);
     expect(ico.readUInt16LE(2)).toBe(1);
     expect(ico.readUInt16LE(4)).toBe(1);
+    // 0 in ICONDIRENTRY width/height encodes 256px (standard max ICO dimension)
+    expect(ico[6]).toBe(0);
+    expect(ico[7]).toBe(0);
   });
 
   it('supports drag-and-drop import (ArrayBuffer fallback + webUtils path) creating independent per-paper directory', async () => {

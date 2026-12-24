@@ -8,7 +8,8 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..', '..');
 const buildDir = path.join(repoRoot, 'build');
 
-const SIZE = 256;
+const PNG_SIZE = 1024;
+const ICO_SIZE = 256;
 
 // CRC32 table for PNG chunks
 const crcTable = new Uint32Array(256);
@@ -87,9 +88,9 @@ function wrapPngAsIco(pngBuffer, width, height) {
   return Buffer.concat([header, entry, pngBuffer]);
 }
 
-function blendPixel(buf, x, y, r, g, b, a) {
-  if (x < 0 || x >= SIZE || y < 0 || y >= SIZE || a <= 0) return;
-  const idx = (y * SIZE + x) * 4;
+function blendPixel(buf, size, x, y, r, g, b, a) {
+  if (x < 0 || x >= size || y < 0 || y >= size || a <= 0) return;
+  const idx = (y * size + x) * 4;
   const alpha = Math.min(1, Math.max(0, a));
   const inv = 1 - alpha;
   buf[idx] = Math.round(r * alpha + buf[idx] * inv);
@@ -98,7 +99,7 @@ function blendPixel(buf, x, y, r, g, b, a) {
   buf[idx + 3] = Math.min(255, Math.round(alpha * 255 + buf[idx + 3] * inv));
 }
 
-function fillRoundedRect(buf, x0, y0, w, h, radius, color) {
+function fillRoundedRect(buf, size, x0, y0, w, h, radius, color) {
   const x1 = x0 + w;
   const y1 = y0 + h;
   for (let y = Math.floor(y0); y < Math.ceil(y1); y += 1) {
@@ -110,13 +111,13 @@ function fillRoundedRect(buf, x0, y0, w, h, radius, color) {
       const dist = Math.hypot(dx, dy);
       if (dist <= radius + 0.7) {
         const cov = Math.min(1, Math.max(0, radius + 0.7 - dist));
-        blendPixel(buf, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
+        blendPixel(buf, size, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
       }
     }
   }
 }
 
-function strokeRoundedRect(buf, x0, y0, w, h, radius, thickness, color) {
+function strokeRoundedRect(buf, size, x0, y0, w, h, radius, thickness, color) {
   const x1 = x0 + w;
   const y1 = y0 + h;
   const half = thickness / 2;
@@ -128,19 +129,19 @@ function strokeRoundedRect(buf, x0, y0, w, h, radius, thickness, color) {
       const edgeDist = Math.abs(dist);
       if (edgeDist <= half + 0.8) {
         const cov = Math.min(1, Math.max(0, half + 0.8 - edgeDist));
-        blendPixel(buf, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
+        blendPixel(buf, size, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
       }
     }
   }
 }
 
-function fillCircle(buf, cx, cy, r, color) {
+function fillCircle(buf, size, cx, cy, r, color) {
   for (let y = Math.floor(cy - r - 2); y <= Math.ceil(cy + r + 2); y += 1) {
     for (let x = Math.floor(cx - r - 2); x <= Math.ceil(cx + r + 2); x += 1) {
       const dist = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
       if (dist <= r + 0.8) {
         const cov = Math.min(1, Math.max(0, r + 0.8 - dist));
-        blendPixel(buf, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
+        blendPixel(buf, size, x, y, color[0], color[1], color[2], (color[3] / 255) * cov);
       }
     }
   }
@@ -178,13 +179,14 @@ const GLYPHS = {
   ],
 };
 
-function drawGlyphWord(buf) {
+function drawGlyphWord(buf, size) {
+  const s = size / 256;
   const letters = ['e', 'c', 'o', 'n'];
-  const cell = 8; // each glyph is 40x40
-  const gap = 8;
+  const cell = 8 * s; // each glyph is 40x40 at 256px
+  const gap = 8 * s;
   const totalWidth = letters.length * 5 * cell + (letters.length - 1) * gap;
-  const startX = Math.round((SIZE - totalWidth) / 2);
-  const startY = 104;
+  const startX = Math.round((size - totalWidth) / 2);
+  const startY = 104 * s;
 
   for (let li = 0; li < letters.length; li += 1) {
     const rows = GLYPHS[letters[li]];
@@ -199,11 +201,12 @@ function drawGlyphWord(buf) {
           const cb = Math.round(175 + (126 - 175) * t);
           fillRoundedRect(
             buf,
+            size,
             gx + c * cell,
             startY + r * cell,
-            cell + 0.5,
-            cell + 0.5,
-            1.8,
+            cell + 0.5 * s,
+            cell + 0.5 * s,
+            1.8 * s,
             [cr, cg, cb, 255]
           );
         }
@@ -212,35 +215,40 @@ function drawGlyphWord(buf) {
   }
 }
 
-function renderIconRgba() {
-  const buf = Buffer.alloc(SIZE * SIZE * 4, 0);
+function renderIconRgba(size) {
+  const s = size / 256;
+  const buf = Buffer.alloc(size * size * 4, 0);
 
   // White academic card background
-  fillRoundedRect(buf, 8, 8, 240, 240, 44, [255, 255, 255, 255]);
+  fillRoundedRect(buf, size, 8 * s, 8 * s, 240 * s, 240 * s, 44 * s, [255, 255, 255, 255]);
   // Warm paper border #E5E0D5
-  strokeRoundedRect(buf, 8, 8, 240, 240, 44, 6, [229, 224, 213, 255]);
+  strokeRoundedRect(buf, size, 8 * s, 8 * s, 240 * s, 240 * s, 44 * s, 6 * s, [229, 224, 213, 255]);
 
   // Top editorial rule lines
-  fillRoundedRect(buf, 44, 42, 168, 3, 1.5, [229, 224, 213, 255]);
-  fillRoundedRect(buf, 44, 52, 92, 3, 1.5, [43, 76, 126, 130]);
+  fillRoundedRect(buf, size, 44 * s, 42 * s, 168 * s, 3 * s, 1.5 * s, [229, 224, 213, 255]);
+  fillRoundedRect(buf, size, 44 * s, 52 * s, 92 * s, 3 * s, 1.5 * s, [43, 76, 126, 130]);
 
   // Brand indigo "econ" wordmark
-  drawGlyphWord(buf);
+  drawGlyphWord(buf, size);
 
   // Bottom academic rule + three-circle motif
-  fillRoundedRect(buf, 48, 178, 160, 4, 2, [43, 76, 126, 255]);
-  fillCircle(buf, 102, 206, 6, [43, 76, 126, 255]);
-  fillCircle(buf, 128, 206, 6, [46, 125, 91, 255]);
-  fillCircle(buf, 154, 206, 6, [180, 105, 30, 255]);
+  fillRoundedRect(buf, size, 48 * s, 178 * s, 160 * s, 4 * s, 2 * s, [43, 76, 126, 255]);
+  fillCircle(buf, size, 102 * s, 206 * s, 6 * s, [43, 76, 126, 255]);
+  fillCircle(buf, size, 128 * s, 206 * s, 6 * s, [46, 125, 91, 255]);
+  fillCircle(buf, size, 154 * s, 206 * s, 6 * s, [180, 105, 30, 255]);
 
   return buf;
 }
 
 fs.mkdirSync(buildDir, { recursive: true });
-const rgba = renderIconRgba();
-const pngBuf = encodePng(SIZE, SIZE, rgba);
-const icoBuf = wrapPngAsIco(pngBuf, SIZE, SIZE);
+const pngRgba = renderIconRgba(PNG_SIZE);
+const pngBuf = encodePng(PNG_SIZE, PNG_SIZE, pngRgba);
+const icoRgba = renderIconRgba(ICO_SIZE);
+const icoPngBuf = encodePng(ICO_SIZE, ICO_SIZE, icoRgba);
+const icoBuf = wrapPngAsIco(icoPngBuf, ICO_SIZE, ICO_SIZE);
 
 fs.writeFileSync(path.join(buildDir, 'icon.png'), pngBuf);
 fs.writeFileSync(path.join(buildDir, 'icon.ico'), icoBuf);
-console.log(`Generated build/icon.png (${pngBuf.length} bytes) and build/icon.ico (${icoBuf.length} bytes)`);
+console.log(
+  `Generated build/icon.png (${PNG_SIZE}x${PNG_SIZE}, ${pngBuf.length} bytes) and build/icon.ico (${ICO_SIZE}x${ICO_SIZE}, ${icoBuf.length} bytes)`
+);
